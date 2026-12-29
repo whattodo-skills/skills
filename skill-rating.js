@@ -2,6 +2,10 @@
   const origin = 'https://www.whattodo.coach';
   if (window.parent === window || document.querySelector('wtd-rating')) return;
   // Practice files have independent button styles and navigation handlers.
+  // Follow the exercise's own visibility and reset logic. Never fall back to the intro.
+  const target = document.currentScript.dataset.end;
+  const ending = target && document.querySelector(target);
+  if (!ending) return;
   const host = document.createElement('wtd-rating');
   const root = host.attachShadow({ mode: 'open' });
   root.innerHTML = `
@@ -21,7 +25,7 @@
       <div id="stars"></div></fieldset>
     <div role="status">Checking your rating...</div>
     <button id="retry" hidden>Try again</button>`;
-  document.body.append(host);
+  ending.append(host);
   const field = root.querySelector('fieldset');
   const status = root.querySelector('[role=status]');
   const retry = root.querySelector('#retry');
@@ -84,5 +88,10 @@
     status.textContent = saved ? 'Your rating: ' + saved + ' out of 5. Saved.' : 'Choose a star to rate this skill.';
   });
   retry.onclick = () => send();
-  send();
+  const observer = new ResizeObserver(() => {
+    if (!host.getClientRects().length) return;
+    observer.disconnect();
+    send();
+  });
+  observer.observe(host);
 })();

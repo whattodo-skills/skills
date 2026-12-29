@@ -474,6 +474,7 @@
       <div class="mood-title">Possible overall mood</div>
       <div class="mood-chips" id="moodChips"></div>
     </div>
+    <div id="wheelFeedback" hidden></div>
   </div>
   </div>
 
@@ -862,7 +863,10 @@ function recordSkillComplete(completionType='finish') {
   }
 
   function showFeeling(itemKey, committed) {
-    if (committed) recordSkillComplete('select-feeling');
+    if (committed) {
+      recordSkillComplete('select-feeling');
+      document.getElementById('wheelFeedback').hidden = false;
+    }
     var item = itemMap[itemKey];
     if (!item) return;
 
@@ -1021,6 +1025,6 @@ function recordSkillComplete(completionType='finish') {
 
 })();
 </script>
-<script src="skill-rating.js?v=1"></script>
+<script src="skill-rating.js?v=2" data-end="#wheelFeedback"></script>
 </body>
 </html>

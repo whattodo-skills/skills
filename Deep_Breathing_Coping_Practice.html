@@ -71,7 +71,7 @@ function renderSummary(){let before=+$('before').value,after=+$('after').value;l
 function copySummary(){recordSkillComplete('copy-summary');navigator.clipboard.writeText($('summaryBox').innerText).then(()=>alert('Copied.'))}
 loadState();renderSymptoms();updateRange('before');updateRange('after');resetPractice();renderSummary();
 </script>
-<script src="remove-optional-save-controls.js"></script>
-<script src="skill-rating.js?v=3" data-end="#reflect"></script>
+<script src="remove-optional-save-controls.js?v=2"></script>
+<script src="skill-rating.js?v=4" data-end="#reflect"></script>
 </body>
 </html>

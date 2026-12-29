@@ -6,7 +6,8 @@
   const target = document.currentScript.dataset.end;
   const ending = target && document.querySelector(target);
   if (!ending) return;
-  const controls = Array.from(ending.querySelectorAll('button, a'));
+  const legacy = document.currentScript.dataset.legacyEnd;
+  const controls = Array.from((legacy ? document.querySelector(legacy) : ending).querySelectorAll('button, a'));
   const label = el => el.textContent.trim().replace(/^[^a-z]+/i, '');
   const again = controls.find(el => /^practice (this (request|change|setback) )?again$/i.test(label(el)))
     || controls.find(el => /^(start over|start a new practice|prepare for another situation|work through another thought)$/i.test(label(el)))
@@ -15,7 +16,7 @@
   // Keep original handlers mounted for each exercise's reset and draft policy.
   const hide = el => el.style.setProperty('display', 'none', 'important');
   for (const el of controls) {
-    if (el === again || /^(save to (my )?(skills stack|dashboard)|ask terribot|done for now|answer ten|help us (design|improve)|share feedback|finish$|use it again|back to start|return to the skills hub|start over$|start a new practice|return later to review)/i.test(label(el))) {
+    if (el === again || /^(save practice$|save to (my )?(skills stack|dashboard)|ask terribot|done for now|answer ten|help us (design|improve)|share feedback|finish$|use it again|back to start|return to the skills hub|start over$|start a new practice|return later to review)/i.test(label(el))) {
       hide(el);
     }
   }
@@ -38,24 +39,34 @@
       [role=status]{font-size:14px}
       #retry{width:auto;height:auto;font:inherit;text-decoration:underline}
       .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:760px;margin:0 auto 18px}
-      .actions button{width:auto;flex:1 1 175px;min-height:48px;height:auto;background:#182047;
+      .actions button,.actions a,#submit-rating{box-sizing:border-box;width:auto;flex:1 1 175px;min-height:48px;height:auto;background:#182047;
         color:white;font:600 16px/1.3 system-ui;padding:10px 12px}
+      .actions a{display:grid;place-items:center;border-radius:6px;text-decoration:none}
+      #submit-rating{margin:8px auto}
+      #submit-rating:disabled{background:#e1e4ef;color:#535971}
       .actions button:nth-child(2){background:#4f5dad}
       .actions button:last-child{background:#b4dacd;color:#182047}
       .actions button:disabled{background:#e1e4ef;color:#535971}
       #note:not(:empty){margin:-6px 0 18px}
     </style>
     <div class="actions">
-      <button type="button" id="reset">Reset and practice again</button>
+      <button type="button" id="reset">Reset and begin again</button>
+      <a href="https://www.whattodo.coach/the-skills-hub" target="_top">Return to The Skills Hub</a>
       <button type="button" id="stack" disabled>Save to Skills Stack</button>
-      <button type="button" id="ask" disabled>Ask TerriBot for help</button>
+      <button type="button" id="ask" disabled>Ask TerriBot questions</button>
     </div>
     <div id="note" role="status"></div>
     <fieldset disabled><legend>How helpful was this practice?</legend>
-      <div id="stars"></div></fieldset>
+      <div id="stars"></div>
+      <button type="button" id="submit-rating" disabled>Submit rating</button></fieldset>
     <div role="status">Checking your rating...</div>
     <button id="retry" hidden>Try again</button>`;
   ending.append(host);
+  root.querySelector('.actions a').onclick = event => {
+    if (window.parent === window) return;
+    event.preventDefault();
+    window.parent.postMessage({ type: 'practiceEnding', action: 'returnToHub' }, origin);
+  };
   const field = root.querySelector('fieldset');
   const status = root.querySelector('fieldset + [role=status]');
   const note = root.querySelector('#note');
@@ -112,14 +123,21 @@
   stack.onclick = () => run(savedToStack ? 'remove' : 'save');
   ask.onclick = () => run('askTerriBot');
   const retry = root.querySelector('#retry');
+  const submit = root.querySelector('#submit-rating');
   const group = root.querySelector('#stars');
   let saved = 0;
+  let selected = 0;
   let pending;
   const stars = Array.from({ length: 5 }, (_, i) => {
     const star = document.createElement('button');
     star.type = 'button';
     star.setAttribute('aria-label', (i + 1) + ' out of 5 stars');
-    star.onclick = () => send(i + 1);
+    star.onclick = () => {
+      selected = i + 1;
+      paint(selected);
+      submit.disabled = selected === saved;
+      status.textContent = 'Selected ' + selected + ' out of 5 stars.';
+    };
     star.onpointerenter = () => { if (!field.disabled) paint(i + 1); };
     group.append(star);
     return star;
@@ -127,15 +145,18 @@
   function paint(value) {
     stars.forEach((star, i) => {
       star.textContent = i < value ? '★' : '☆';
-      star.setAttribute('aria-pressed', String(i + 1 === saved));
+      star.setAttribute('aria-pressed', String(i + 1 === selected));
     });
   }
-  group.onpointerleave = () => { if (!pending) paint(saved); };
+  group.onpointerleave = () => { if (!pending) paint(selected); };
+  submit.onclick = () => { if (selected && selected !== saved) send(selected); };
   function failed() {
+    const wasSaving = pending?.action === 'rate' || selected !== saved;
     pending = null;
-    paint(saved);
+    paint(selected);
     status.textContent = 'Could not confirm your rating.';
-    retry.hidden = false;
+    field.disabled = !wasSaving;
+    retry.hidden = wasSaving;
   }
   function send(value = 0, attempt = 0) {
     if (pending) return;
@@ -166,9 +187,11 @@
       return;
     }
     saved = data.rating;
+    selected = saved;
     paint(saved);
     field.disabled = false;
-    status.textContent = saved ? 'Your rating: ' + saved + ' out of 5. Saved.' : 'Choose a star to rate this skill.';
+    submit.disabled = true;
+    status.textContent = saved ? 'Your rating: ' + saved + ' out of 5. Saved.' : 'Choose a star, then select Submit rating.';
   });
   retry.onclick = () => send();
   let showing = false;

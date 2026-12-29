@@ -101,7 +101,7 @@ window.addEventListener('message',event=>{if(event.origin!==SAFE_PARENT_ORIGIN||
 document.addEventListener('input',event=>{if(fields.includes(event.target.id))sync()});document.addEventListener('change',event=>{if(fields.includes(event.target.id))sync()});
 safeRemove(DRAFT_KEY,sessionStorage);sync(false);resetTimer();renderSummary();requestHistory();post({type:'stayConsistentReady'});
 </script>
-<script src="remove-optional-save-controls.js"></script>
-<script src="skill-rating.js?v=3" data-end="#summary"></script>
+<script src="remove-optional-save-controls.js?v=2"></script>
+<script src="skill-rating.js?v=4" data-end="#summary"></script>
 </body>
 </html>

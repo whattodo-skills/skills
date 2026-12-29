@@ -1,23 +1,31 @@
 (function () {
   'use strict';
   const optionPattern = /save my (?:reflection|practice summary)|save .* in (?:this|my) browser|include my (?:detailed|private)|keep my unfinished answers/i;
-  const noticePattern = /where (?:your )?saves? go|private reflection|not included in (?:skills stack saving|analytics)|written answers retained/i;
+  const noticePattern = /where (?:your )?saves? go|private reflection|not included in (?:skills stack saving|analytics)|written answers retained|^\s*(?:off by default|paid account access confirmed)/i;
+
+  function hide(element) {
+    element.style.setProperty('display', 'none', 'important');
+    element.setAttribute('aria-hidden', 'true');
+  }
+
+  function elements(root, selector) {
+    return [...(root.matches?.(selector) ? [root] : []), ...root.querySelectorAll(selector)];
+  }
 
   function removeOptionalSaveControls(root) {
-    (root || document).querySelectorAll('label').forEach(function (label) {
+    root = root || document;
+    elements(root, 'label').forEach(function (label) {
       if (!optionPattern.test(label.textContent || '')) return;
       const input = label.querySelector('input[type="checkbox"]');
       if (input) {
         input.checked = false;
         input.type = 'hidden';
       }
-      label.style.display = 'none';
-      label.setAttribute('aria-hidden', 'true');
+      hide(label.closest('.savebox, .browser-save') || label);
     });
-    (root || document).querySelectorAll('p,.note,.helper,.example,.subscription-note').forEach(function (element) {
+    elements(root, 'p,.note,.helper,.example,.subscription-note,[role="status"],[aria-live]').forEach(function (element) {
       if (!noticePattern.test(element.textContent || '')) return;
-      element.style.display = 'none';
-      element.setAttribute('aria-hidden', 'true');
+      hide(element.closest('.savebox, .browser-save') || element);
     });
   }
 

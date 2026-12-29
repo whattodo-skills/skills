@@ -89,6 +89,6 @@ window.addEventListener('message',e=>{if(e.origin!==SAFE_PARENT_ORIGIN||e.source
 if('ResizeObserver' in window)new ResizeObserver(postFrameHeight).observe(document.querySelector('.wrap'));
 window.addEventListener('load',postFrameHeight);window.addEventListener('resize',postFrameHeight);setTimeout(postFrameHeight,250);
 if(window.top===window.self&&location.hostname==='whattodo-skills.github.io')window.location.replace(PRACTICE_URL);
-</script><script src="remove-optional-save-controls.js"></script>
-<script src="skill-rating.js?v=3" data-end="#summary"></script>
+</script><script src="remove-optional-save-controls.js?v=2"></script>
+<script src="skill-rating.js?v=4" data-end="#summary"></script>
 </body></html>

@@ -3,6 +3,7 @@
   if (document.querySelector('wtd-rating')) return;
   // Practice files have independent button styles and navigation handlers.
   // Follow the exercise's own visibility and reset logic. Never fall back to the intro.
+  const feedback = document.currentScript.dataset.feedback;
   const target = document.currentScript.dataset.end;
   const ending = target && document.querySelector(target);
   if (!ending) return;
@@ -122,6 +123,33 @@
   }
   stack.onclick = () => run(savedToStack ? 'remove' : 'save');
   ask.onclick = () => run('askTerriBot');
+  // Practices with a feedback questionnaire use it in place of the star form.
+  if (feedback) {
+    const actions = root.querySelector('.actions');
+    const done = actions.querySelector('a');
+    root.querySelector('#reset').textContent = 'Practice again';
+    ask.textContent = 'Ask TerriBot for help';
+    done.textContent = 'Done for now';
+    actions.append(done);
+    const link = document.createElement('a');
+    link.href = feedback;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Answer ten short feedback questions';
+    link.style.color = '#304f9d';
+    field.remove();
+    status.remove();
+    root.querySelector('#retry').remove();
+    root.append(link);
+    let visible = false;
+    const access = new ResizeObserver(() => {
+      const shown = host.getClientRects().length > 0;
+      if (shown && !visible && window.parent !== window && !busy) run('state');
+      visible = shown;
+    });
+    access.observe(host);
+    return;
+  }
   const retry = root.querySelector('#retry');
   const submit = root.querySelector('#submit-rating');
   const group = root.querySelector('#stars');

@@ -4,6 +4,7 @@
   // Practice files have independent button styles and navigation handlers.
   // Follow the exercise's own visibility and reset logic. Never fall back to the intro.
   const actionsOnly = document.currentScript.hasAttribute('data-actions-only');
+  const withRating = document.currentScript.hasAttribute('data-with-rating');
   const target = document.currentScript.dataset.end;
   const ending = target && document.querySelector(target);
   if (!ending) return;
@@ -127,6 +128,7 @@
     root.querySelector('#reset').textContent = 'Practice again';
     ask.textContent = 'Ask TerriBot for help';
     root.querySelector('.actions a').remove();
+    if (!withRating) {
     field.remove();
     status.remove();
     root.querySelector('#retry').remove();
@@ -138,6 +140,7 @@
     });
     access.observe(host);
     return;
+    }
   }
   const retry = root.querySelector('#retry');
   const submit = root.querySelector('#submit-rating');
@@ -145,6 +148,13 @@
   let saved = 0;
   let selected = 0;
   let pending;
+  const ratingMeanings = ['Not helpful', 'Slightly helpful', 'Moderately helpful', 'Very helpful', 'Extremely helpful'];
+  if (withRating) {
+    root.querySelector('legend').textContent = 'How helpful was this skill practice?';
+    const style = document.createElement('style');
+    style.textContent = '#stars{display:flex;justify-content:center} .star-wrap{position:relative;display:inline-flex} .star-tip{display:none;position:absolute;z-index:10;bottom:100%;left:50%;transform:translateX(-50%);width:150px;padding:8px;border-radius:6px;background:#182047;color:white;font:14px/1.4 system-ui;pointer-events:none} .star-wrap:hover .star-tip,.star-wrap:focus-within .star-tip{display:block}';
+    root.append(style);
+  }
   const stars = Array.from({ length: 5 }, (_, i) => {
     const star = document.createElement('button');
     star.type = 'button';
@@ -156,7 +166,22 @@
       status.textContent = 'Selected ' + selected + ' out of 5 stars.';
     };
     star.onpointerenter = () => { if (!field.disabled) paint(i + 1); };
-    group.append(star);
+    if (withRating) {
+      const wrap = document.createElement('span');
+      wrap.className = 'star-wrap';
+      const tip = document.createElement('span');
+      tip.className = 'star-tip';
+      tip.id = 'rating-meaning-' + (i + 1);
+      tip.setAttribute('role', 'tooltip');
+      tip.textContent = (i + 1) + ' star' + (i ? 's' : '') + ': ' + ratingMeanings[i];
+      star.title = tip.textContent;
+      star.setAttribute('aria-label', (i + 1) + ' out of 5 stars: ' + ratingMeanings[i]);
+      star.setAttribute('aria-describedby', tip.id);
+      star.onfocus = () => { if (!field.disabled) paint(i + 1); };
+      star.onblur = () => { if (!pending) paint(selected); };
+      wrap.append(star, tip);
+      group.append(wrap);
+    } else group.append(star);
     return star;
   });
   function paint(value) {

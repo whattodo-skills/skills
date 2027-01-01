@@ -63,7 +63,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
   <ol class="steps" aria-label="Cope Ahead steps">
     <li id="step-learn" aria-current="step">1. Learn</li>
-    <li id="step-safety">2. Safety</li>
+    <li id="step-safety">2. Prepare</li>
     <li id="step-situation">3. Situation</li>
     <li id="step-hard">4. Hardest Moment</li>
     <li id="step-warning">5. Warning Sign</li>
@@ -80,7 +80,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       <p>Worry imagines what might go wrong. Cope Ahead practices what you will do next.</p>
       <p>Choose one upcoming situation, identify the most likely difficult moment, and rehearse a simple response before it happens.</p>
       <p>The goal is not to feel perfectly calm or guarantee a good outcome. The goal is to make your next useful action easier to remember.</p>
-      <p class="note mint">Preparation does not mean the situation will definitely happen, and it does not require you to enter a situation that is unsafe, coercive, abusive, or likely to lead to harm.</p>
+
       <div class="status" id="draftStatus" aria-live="polite"></div>
       <div class="btns"><button class="btn primary" type="button" onclick="show('safety')">Build my plan</button></div>
     </div>
@@ -88,14 +88,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
   <section class="screen" id="safety" aria-labelledby="safety-title">
     <div class="panel">
-      <h2 id="safety-title" tabindex="-1">Safety Check</h2>
-      <p>Use Cope Ahead when you are safe enough to pause and rehearse. Do not use this exercise to make yourself enter, stay in, or return to an unsafe situation.</p>
-      <p>If the situation involves abuse, coercion, immediate danger, self-harm, or pressure to harm someone else, choose protection and support first instead of rehearsing the situation.</p>
-      <div class="note warn">This exercise is not enough for immediate danger. If you are in distress, want to hurt yourself or someone else, call 911, text or call 988, or go to your nearest emergency room.</div>
-      <div class="note mint">Ground first: put both feet on the floor, look around, name one thing you see, and take one slower breath out. Then decide whether it is safe enough to continue.</div>
-      <div class="btns">
-        <button class="btn" type="button" onclick="show('learn')">Back</button>
-        <button class="btn primary" type="button" onclick="attestSafety()">By continuing, you attest to your safety</button>
+      <h2 id="safety-title" tabindex="-1">Picture the moment</h2><p>Choose an upcoming event. Picture where you’ll be and which part you’d like to rehearse.</p><div class="btns"><button class="btn" type="button" onclick="show('learn')">Back</button> <button class="btn primary" type="button" onclick="finishPreparation()">Continue</button>
         <a class="btn warning" href="https://www.whattodo.coach/skills-hub" target="_top">Leave this practice</a>
       </div>
       <div class="error" id="safety-error" aria-live="polite"></div>
@@ -242,7 +235,7 @@ const HISTORY_KEY='wtd_cope_ahead_history';
 const $=id=>document.getElementById(id);
 const stepOrder=['learn','safety','situation','hard','warning','response','backup','rehearse','review','summary'];
 let sessionId=newSessionId(),eventFlags={},saveTimer=null,timer=null,remaining=60,timerRunning=false,rehearsalDone=false,hardestOnly=false,pendingSaveId='',pendingClearId='',lastLocalSaveOk=false;
-const state={safe:false,draftOptIn:false,includePrivate:false,situation:'',situationOther:'',when:'',whenDetail:'',specificSituation:'',hard:'',hardOther:'',momentDetail:'',warningSign:'',warningSentence:'',customCue:'',response:'',responseOther:'',exactResponse:'',backup:'',backupOther:'',reminder:'',reminderOther:'',complication:'',complicationOther:'',rehearsalScript:'',preparedBefore:'',preparedAfter:'',results:[],resultOther:'',adjustment:'',challenge:'',recommendation:''};
+const state={draftOptIn:false,includePrivate:false,situation:'',situationOther:'',when:'',whenDetail:'',specificSituation:'',hard:'',hardOther:'',momentDetail:'',warningSign:'',warningSentence:'',customCue:'',response:'',responseOther:'',exactResponse:'',backup:'',backupOther:'',reminder:'',reminderOther:'',complication:'',complicationOther:'',rehearsalScript:'',preparedBefore:'',preparedAfter:'',results:[],resultOther:'',adjustment:'',challenge:'',recommendation:''};
 const singleGroups={situationChoices:['situation','situationOtherWrap'],whenChoices:['when','whenDetailWrap'],hardChoices:['hard','hardOtherWrap'],bodyCueChoices:['warningSign'],thoughtCueChoices:['warningSign'],pullCueChoices:['warningSign'],responseChoices:['response','responseOtherWrap'],backupChoices:['backup','backupOtherWrap'],reminderChoices:['reminder','reminderOtherWrap'],complicationChoices:['complication','complicationOtherWrap'],adjustmentChoices:['adjustment'],challengeChoices:['challenge']};
 const multiGroups={resultChoices:['results','resultOtherWrap']};
 const choices={
@@ -309,8 +302,8 @@ function complicationText(){return selected('complication','complicationOther')}
 function buildScript(){return 'Picture yourself entering '+state.specificSituation+'.\n\nThe situation begins, and then '+selected('hard','hardOther')+' happens.\n\nYou notice '+cueText()+'. That is your signal to use the plan.\n\nSee yourself '+firstMove()+'.\n\nRemind yourself: “'+reminderText()+'”\n\nThe situation continues. It is not perfect. You may still feel nervous, frustrated, uncertain, or uncomfortable.\n\nNow imagine that '+complicationText()+' happens.\n\nInstead of starting the scene over, see yourself '+backupText()+'.\n\nPicture yourself completing the next useful part of the situation. You do not need to control the entire outcome. You are practicing how to respond.'}
 function updateScript(force=false){if(force||!state.rehearsalScript){state.rehearsalScript=buildScript();if($('rehearsalScript'))$('rehearsalScript').value=state.rehearsalScript}}
 function updatePreviews(){const cue=cueText();$('cuePreview').textContent=cue?'My signal to use the plan is: '+cue+'.':'My signal to use the plan is: Choose one warning sign.';$('planPreview').textContent=(cue&&valid('response','responseOther')&&valid('backup','backupOther')&&valid('reminder','reminderOther')&&valid('complication','complicationOther'))?'When '+cue+', I will '+firstMove()+'.\nIf I get stuck, I will '+backupText()+'.\nI will remember: '+reminderText()+'.':'Your plan will appear here after you choose a signal, first move, backup, reminder, and complication.'}
-function goHard(){saveFromInputs();if(!state.safe){showError('safety-error','Complete the safety acknowledgement before building the plan.');show('safety');return}if(!valid('situation','situationOther')||!state.when||!state.specificSituation){showError('situation-error','Choose the situation, timing, and a specific moment you can picture.');return}if(state.when==='At a specific date or time'&&!state.whenDetail){showError('situation-error','Add the specific date or time.');return}$('situation-error').textContent='';recordEvent('practice-started');show('hard')}
-function attestSafety(){state.safe=true;$('safety-error').textContent='';saveDraft();show('situation')}
+function goHard(){saveFromInputs();if(!valid('situation','situationOther')||!state.when||!state.specificSituation){showError('situation-error','Choose the situation, timing, and a specific moment you can picture.');return}if(state.when==='At a specific date or time'&&!state.whenDetail){showError('situation-error','Add the specific date or time.');return}$('situation-error').textContent='';recordEvent('practice-started');show('hard')}
+function finishPreparation(){$('safety-error').textContent='';saveDraft();show('situation')}
 function goWarning(){saveFromInputs();if(!valid('hard','hardOther')||!state.momentDetail){showError('hard-error','Choose the difficult moment and write what will probably be happening.');return}$('hard-error').textContent='';show('warning')}
 function goResponse(){saveFromInputs();if(!state.warningSign&&!state.customCue){showError('warning-error','Choose one warning sign or write a custom sign.');return}$('warning-error').textContent='';show('response')}
 function vaguePlan(txt){return /^(stay calm|be confident|handle it well|do not overthink|don't overthink|calm down)$/i.test(txt.trim())}
@@ -370,5 +363,5 @@ if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.do
 </script>
 <script src="remove-optional-save-controls.js?v=2"></script>
 <script src="skill-rating.js?v=4" data-end="#summary"></script>
-</body>
+<script src="guide-player.js?v=1"></script></body>
 </html>

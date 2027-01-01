@@ -67,7 +67,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
   <ol class="steps" aria-label="Adapting To Change steps">
     <li id="step-learn" aria-current="step">1. Learn</li>
-    <li id="step-safety">2. Safety</li>
+    <li id="step-safety">2. Prepare</li>
     <li id="step-rate">3. Rate</li>
     <li id="step-theme">4. What Changed</li>
     <li id="step-meaning">5. Fact Check</li>
@@ -81,7 +81,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     <div class="card">
       <h2 id="learn-title" tabindex="-1">Change can take time to adjust to</h2>
       <p>Adapting does not mean liking the change. It means seeing what is true clearly enough to choose a useful response.</p>
-      <div class="note">This is a self-guided practice for manageable changes. Use it only when you are safe enough to pause and reflect.</div>
+
       <h3>Choose Your Skill Practice Version</h3>
       <div class="btns">
         <button class="btn primary" type="button" onclick="chooseMode('quick')">Quick Adapt</button>
@@ -93,10 +93,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
   <section class="screen" id="safety" aria-labelledby="safety-title">
     <div class="card">
-      <h2 id="safety-title" tabindex="-1">Safety Check</h2>
-      <p>This practice is for manageable changes. Do not use it to delay protective action or urgent help.</p>
-      <div class="note">If you or someone else is in immediate danger, call 911, text or call 988, or go to the nearest emergency room.</div>
-      <button class="btn primary" type="button" onclick="attestSafety()">By continuing, you attest to your safety</button>
+      <h2 id="safety-title" tabindex="-1">Choose one change</h2><p>Picture a routine that recently changed. What did an ordinary day look like before the change?</p><div class="btns"><button class="btn" type="button" onclick="show('learn')">Back</button> <button class="btn primary" type="button" onclick="finishPreparation()">Continue</button></div>
       <div class="error" id="safety-error" aria-live="polite"></div>
     </div>
   </section>
@@ -368,7 +365,7 @@ let mode='';
 let saveTimer=null;
 let sessionId=newSessionId();
 let eventFlags={};
-const state={safe:false,saveDraftOptIn:false,theme:'',customTheme:'',before:'',now:'',beforeStarter:'',nowStarter:'',selfChange:'',selfJudgment:'',selfChangeStarter:'',selfJudgmentStarter:'',fact:'',meaning:'',confirm:'',factRevised:false,clarityBefore:'',wishBefore:'',clarityAfter:'',wishAfter:'',influence:'',influenceOther:'',action:'',actionOther:'',when:'',specificTime:'',afterCue:'',underFive:'',reaction:[],reactionOther:'',feelings:[],fixed:'',fixedOther:'',unknown:'',unknownOther:'',reality:'',prepare:'',prepareOther:'',flex:'Take a different route',recommendation:'Begin the smallest visible part of your action before trying to solve the entire change.',includePrivate:false};
+const state={saveDraftOptIn:false,theme:'',customTheme:'',before:'',now:'',beforeStarter:'',nowStarter:'',selfChange:'',selfJudgment:'',selfChangeStarter:'',selfJudgmentStarter:'',fact:'',meaning:'',confirm:'',factRevised:false,clarityBefore:'',wishBefore:'',clarityAfter:'',wishAfter:'',influence:'',influenceOther:'',action:'',actionOther:'',when:'',specificTime:'',afterCue:'',underFive:'',reaction:[],reactionOther:'',feelings:[],fixed:'',fixedOther:'',unknown:'',unknownOther:'',reality:'',prepare:'',prepareOther:'',flex:'Take a different route',recommendation:'Begin the smallest visible part of your action before trying to solve the entire change.',includePrivate:false};
 const themeGroups={
   'themes-control':[
     ['uncertainty','I do not know what will happen next'],
@@ -477,8 +474,8 @@ function showError(id,msg){$(id).textContent=msg;announce(msg)}
 function validText(value){return value&&value.trim().length>1}
 function setStep(id){const map={prompts:'theme'};const key=map[id]||id;document.querySelectorAll('.steps li').forEach(li=>li.removeAttribute('aria-current'));$('step-'+key)?.setAttribute('aria-current','step')}
 function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));setStep(id);const h=document.querySelector('#'+id+' h2');if(h)h.focus({preventScroll:true});window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});announce('Step changed to '+(h?h.textContent:id)+'.');setTimeout(postHeight,80)}
-function chooseMode(nextMode){mode=nextMode;state.safe=false;recordEvent('practice-started');show('safety')}
-function attestSafety(){state.safe=true;$('safety-error').textContent='';saveDraft();show('rate')}
+function chooseMode(nextMode){mode=nextMode;recordEvent('practice-started');show('safety')}
+function finishPreparation(){$('safety-error').textContent='';saveDraft();show('rate')}
 function setDraftPreference(){state.saveDraftOptIn=!!$('saveDraftOptIn')?.checked;if(!state.saveDraftOptIn)sessionStorage.removeItem(STORAGE_KEY);else saveDraft()}
 function makeStateSpan(){const span=document.createElement('span');span.className='state';span.textContent='Chosen';return span}
 function makeChoice(group,value,label,handler){const b=document.createElement('button');b.type='button';b.className='choice';b.dataset.value=value;b.setAttribute('aria-pressed','false');b.textContent=label;b.appendChild(makeStateSpan());b.onclick=()=>handler(value);$(group).appendChild(b)}
@@ -487,7 +484,7 @@ function makeMulti(group,values,prop){values.forEach(value=>makeChoice(group,val
 function ratingDescription(prop,value){const scale=prop.includes('clarity')?'clarity':'wishing';if(scale==='clarity'){if(value<=2)return 'Not clear yet';if(value<=5)return 'Somewhat clear';if(value<=8)return 'Mostly clear';return 'Very clear'}if(value<=2)return 'Very little energy';if(value<=5)return 'Some energy';if(value<=8)return 'A lot of energy';return 'Almost all my energy'}
 function makeRatings(group,prop){const box=$(group);for(let i=0;i<=10;i++){const b=document.createElement('button');b.type='button';b.className='rate';b.dataset.value=String(i);b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',i+' out of 10, '+ratingDescription(prop,i));b.title=ratingDescription(prop,i);const num=document.createElement('span');num.textContent=String(i);const tip=document.createElement('span');tip.className='tip';tip.textContent=ratingDescription(prop,i);b.append(num,tip,makeStateSpan());b.onclick=()=>{state[prop]=String(i);document.querySelectorAll('#'+group+' .rate').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.value===state[prop])));saveDraft()};box.appendChild(b)}}
 function selectTheme(value){state.theme=value;document.querySelectorAll('[data-value]').forEach(btn=>{if(btn.closest('#themes-control,#themes-roles,#themes-response'))btn.setAttribute('aria-pressed',String(btn.dataset.value===value))});$('custom-theme-wrap').classList.toggle('hidden',value!=='other');$('theme-error').textContent='';updatePromptText();saveDraft()}
-function goTheme(){if(!state.safe){showError('rate-error','Complete the safety acknowledgement first.');show('safety');return}if(!state.clarityBefore||!state.wishBefore){showError('rate-error','Rate clarity and how much energy you are spending wishing the change were different.');return}$('rate-error').textContent='';show('theme')}
+function goTheme(){if(!state.clarityBefore||!state.wishBefore){showError('rate-error','Rate clarity and how much energy you are spending wishing the change were different.');return}$('rate-error').textContent='';show('theme')}
 function selectedThemeLabel(){if(state.theme==='other')return state.customTheme||'Something else changed';for(const list of Object.values(themeGroups)){const found=list.find(item=>item[0]===state.theme);if(found)return found[1]}return ''}
 function goPrompts(){saveFromInputs();if(!state.theme){showError('theme-error','Choose what feels most different right now.');return}if(state.theme==='other'&&!validText(state.customTheme)){showError('theme-error','Write a short description of what changed.');return}$('theme-error').textContent='';updatePromptText();updateGenerated();show('prompts')}
 function updatePromptText(){const isSelf=state.theme==='selfcriticism';$('standard-prompts').classList.toggle('hidden',isSelf);$('self-prompts').classList.toggle('hidden',!isSelf);renderStatementChoices();if(isSelf){setExample(selfPrompt.example);return}const cfg=prompts[state.theme]||prompts.other;$('beforeLabel').textContent=cfg.before+' Edit if needed.';$('nowLabel').textContent=cfg.now+' Edit if needed.';setExample(cfg.example)}
@@ -584,5 +581,5 @@ if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.do
 </script>
 <script src="remove-optional-save-controls.js?v=2"></script>
 <script src="skill-rating.js?v=4" data-end="#summary"></script>
-</body>
+<script src="guide-player.js?v=1"></script></body>
 </html>

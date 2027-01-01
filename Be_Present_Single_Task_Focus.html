@@ -52,14 +52,14 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}body{min-height:0;min-widt
 
 <div class="screen" id="leave">
   <button class="back-btn" onclick="goTo('home')">← Back</button>
-  <div class="card"><h2>Pause here</h2><p>Pausing is not failure. This focus practice is for a calmer, lower-intensity moment, and you have not committed to any future action by opening it.</p><p>If you are emotionally activated, use a coping skill, which is body based. You can return to Be Present later if and when you feel settled enough to practice.</p><div class="blue-box">Ordinary emotional discomfort does not automatically mean a crisis. If you may be in immediate danger or might hurt yourself or someone else, contact emergency services or call or text 988 in the United States.</div></div>
+  <div class="card"><h2>Pause here</h2><p>Come back when you’d like to spend a few moments focusing on one activity.</p></div>
   <div class="btn-row"><a class="btn btn-primary btn-full" href="https://www.whattodo.coach/the-skills-hub" target="_top">Choose a coping skill to calm down first</a><a class="btn btn-secondary btn-full" href="https://www.whattodo.coach/the-skills-hub" target="_top">Leave Be Present</a></div>
 </div>
 
 <div class="screen" id="target">
   <button class="back-btn" onclick="goTo('home')">← Back</button>
   <div class="progress-wrap" role="navigation" aria-label="Step 2 of 5: Activity"><div class="pdot done" aria-label="Learn"></div><div class="pline done"></div><div class="pdot" aria-label="Activity" aria-current="step"></div><div class="pline"></div><div class="pdot" aria-label="Label"></div><div class="pline"></div><div class="pdot" aria-label="Practice"></div><div class="pline"></div><div class="pdot" aria-label="Reflect"></div></div>
-  <div class="card"><h2>Choose one simple activity.</h2><p>Choose something safe, short, concrete, manageable, and possible to pause. This is a low-intensity practice for building the skill before you need it—not an exercise for pushing through a highly activated moment.</p><p>Pick one activity you can practice for 1-5 minutes. Say to yourself: "For the next few minutes, I am only doing this."</p>
+  <div class="card"><h2>Choose one simple activity.</h2><p>Choose something short, concrete, manageable, and possible to pause. This is a low-intensity practice for building the skill before you need it—not an exercise for pushing through a highly activated moment.</p><p>Pick one activity you can practice for 1-5 minutes. Say to yourself: "For the next few minutes, I am only doing this."</p>
     <div class="choice-list" id="targetList"></div>
     <label class="small-label" for="smallestAction">Smallest visible action (optional)</label><input id="smallestAction" placeholder="Example: open the document and write the title" oninput="state.smallestAction=this.value.trim()">
   </div>
@@ -421,5 +421,5 @@ setTimeout(()=>postToParent({type:'skillReady',skillSlug:SKILL_SLUG}),1800);
 </script>
 <script src="remove-optional-save-controls.js?v=2"></script>
 <script src="skill-rating.js?v=4" data-end="#finish"></script>
-</body>
+<script src="guide-player.js?v=1"></script></body>
 </html>

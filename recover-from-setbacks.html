@@ -64,7 +64,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
   <ol class="steps" aria-label="Recover From Setbacks steps">
     <li id="step-learn" aria-current="step">1. Learn</li>
-    <li id="step-safety">2. Safety</li>
+    <li id="step-safety">2. Prepare</li>
     <li id="step-rate">3. Rate</li>
     <li id="step-setback">4. Setback</li>
     <li id="step-happened">5. What Happened</li>
@@ -98,13 +98,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
   <section class="screen" id="safety" aria-labelledby="safety-title">
     <div class="panel">
-      <h2 id="safety-title" tabindex="-1">Safety Check</h2>
-      <p>This exercise is for moments when you are safe enough to pause and review a setback. It is not for immediate danger, coercion, or pressure to return to an unsafe situation.</p>
-      <div class="note warn"><strong>If you are in immediate danger or might hurt yourself or someone else, call 911, call or text 988, or go to your nearest emergency room.</strong><br>Do not use this exercise to delay protective action. If a setback involves harm, coercion, relapse, or an unsafe relationship, your next step may be protection, support, or distance, not retrying or reconnecting.</div>
-      <div class="note mint"><strong>Grounding option:</strong> Put both feet on the floor, look around the room, and name one thing you can see. Take one slow breath before continuing.</div>
-      <div class="btns">
-        <button class="btn" type="button" onclick="show('learn')">Back</button>
-        <button class="btn primary" type="button" onclick="attestSafety()">By continuing, you attest to your safety</button>
+      <h2 id="safety-title" tabindex="-1">Choose a setback</h2><p>Pick one recent plan that went off course. Think of the first moment you realized you needed to adjust.</p><div class="btns"><button class="btn" type="button" onclick="show('learn')">Back</button> <button class="btn primary" type="button" onclick="finishPreparation()">Continue</button>
         <a class="btn warning" href="https://www.whattodo.coach/skills-hub">Leave and choose another skill</a>
       </div>
       <div class="error" id="safety-error" aria-live="polite"></div>
@@ -319,7 +313,7 @@ const BROWSER_SAVE_KEY='wtd_recover_from_setbacks_latest';
 const HISTORY_KEY='wtd_recover_from_setbacks_history';
 const $=id=>document.getElementById(id);
 let mode='',sessionId=newSessionId(),saveTimer=null,eventFlags={},pendingSaveId='',pendingClearId='';
-const state={safe:false,draftOptIn:false,setback:'',setbackOther:'',specific:'',narrowedSetback:'',specificAgain:'',expected:'',expectedOther:'',actual:'',actualOther:'',fact:'',certain:'',factOnly:'',meaningText:'',factOnlyConfirm:'',verdict:'',verdictOther:'',accurate:'',accurateOther:'',feelings:[],feelingOther:'',pulls:[],pullOther:'',contrib:[],contribOther:'',balanced:'',balancedOther:'',path:'',pathOne:'',pathTwo:'',pathThree:'',opposite:'',oppositeOther:'',lesson:'',lessonOther:'',restart:'',restartOther:'',restartAction:'',restartWhen:'',timeDetail:'',smallest:'',win:'',winOther:'',challenge:'',challengeOther:'',plan:'',planOther:'',statement:'',statementOther:'',avoidBefore:'',confidenceBefore:'',avoidAfter:'',confidenceAfter:'',changed:'',changedOther:'',difficulty:'',laterChoice:'',restartResult:'',helped:'',helpedOther:'',recommendation:'',includePrivate:false};
+const state={draftOptIn:false,setback:'',setbackOther:'',specific:'',narrowedSetback:'',specificAgain:'',expected:'',expectedOther:'',actual:'',actualOther:'',fact:'',certain:'',factOnly:'',meaningText:'',factOnlyConfirm:'',verdict:'',verdictOther:'',accurate:'',accurateOther:'',feelings:[],feelingOther:'',pulls:[],pullOther:'',contrib:[],contribOther:'',balanced:'',balancedOther:'',path:'',pathOne:'',pathTwo:'',pathThree:'',opposite:'',oppositeOther:'',lesson:'',lessonOther:'',restart:'',restartOther:'',restartAction:'',restartWhen:'',timeDetail:'',smallest:'',win:'',winOther:'',challenge:'',challengeOther:'',plan:'',planOther:'',statement:'',statementOther:'',avoidBefore:'',confidenceBefore:'',avoidAfter:'',confidenceAfter:'',changed:'',changedOther:'',difficulty:'',laterChoice:'',restartResult:'',helped:'',helpedOther:'',recommendation:'',includePrivate:false};
 const singleGroups={setbackChoices:['setback','setbackOtherWrap'],specificChoices:['specific'],specificAgainChoices:['specificAgain'],expectedChoices:['expected','expectedOtherWrap'],actualChoices:['actual','actualOtherWrap'],certainChoices:['certain'],factOnlyConfirmChoices:['factOnlyConfirm'],verdictChoices:['verdict','verdictOtherWrap'],accurateChoices:['accurate','accurateOtherWrap'],balancedChoices:['balanced','balancedOtherWrap'],pathChoices:['path'],oppositeChoices:['opposite','oppositeOtherWrap'],lessonChoices:['lesson','lessonOtherWrap'],restartChoices:['restart','restartOtherWrap'],winChoices:['win','winOtherWrap'],challengeChoices:['challenge','challengeOtherWrap'],planChoices:['plan','planOtherWrap'],statementChoices:['statement','statementOtherWrap'],changedChoices:['changed','changedOtherWrap'],difficultyChoices:['difficulty'],laterChoiceChoices:['laterChoice'],restartResultChoices:['restartResult'],helpedChoices:['helped','helpedOtherWrap']};
 const multiGroups={feelingChoices:['feelings','feelingOtherWrap'],pullChoices:['pulls','pullOtherWrap'],contribChoices:['contrib','contribOtherWrap']};
 const choices={
@@ -369,7 +363,7 @@ function showError(id,msg){$(id).textContent=msg;announce(msg)}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));updateSteps(id);const h=document.querySelector('#'+id+' h2');if(h)h.focus({preventScroll:true});window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});announce('Step changed to '+(h?h.textContent:id)+'.');setTimeout(postHeight,80)}
 function updateSteps(current){const visible=mode==='quick'?quickSteps:guidedSteps;let count=0;document.querySelectorAll('.steps li').forEach(li=>{const id=li.id.replace('step-','');const active=visible.includes(id);li.classList.toggle('hidden',!active);li.removeAttribute('aria-current');if(active){count+=1;li.textContent=count+'. '+stepName(id);if(id===current)li.setAttribute('aria-current','step')}})}
 function stepName(id){return({learn:'Learn',rate:'Rate',setback:'Setback',happened:'Facts',separate:'Separate',notice:'Reaction',account:'Accountability',path:'Choose',opposite:'Useful opposite',lesson:'Lesson',restart:'Restart',prepare:'Prepare',review:'Review',summary:'Summary'})[id]||id}
-function chooseMode(next,resetSafety=true){mode=next;if(resetSafety)state.safe=false;$('modeQuick').setAttribute('aria-pressed',String(next==='quick'));$('modeGuided').setAttribute('aria-pressed',String(next==='guided'));updateSteps(document.querySelector('.screen.active')?.id||'learn');recordEvent('practice-started');saveDraft()}
+function chooseMode(next,resetSafety=true){mode=next; $('modeQuick').setAttribute('aria-pressed',String(next==='quick'));$('modeGuided').setAttribute('aria-pressed',String(next==='guided'));updateSteps(document.querySelector('.screen.active')?.id||'learn');recordEvent('practice-started');saveDraft()}
 function needsCustomValue(value){return ['Something else','Write my own','Write my own factual description','Write my own accurate description','Write my own balanced statement','Another lesson','Write my own step','Choose my own small win','Write my own plan','Write my own statement'].includes(value)}
 function selected(prop,other){return needsCustomValue(state[prop])?state[other]:state[prop]}
 function makeState(){const span=document.createElement('span');span.className='state';span.textContent='Chosen';return span}
@@ -386,8 +380,8 @@ function missingMultiCustom(prop,other){return state[prop].includes('Something e
 function meaningful(value){return (value||'').trim().length>1}
 function updateActualChoices(){const options=actualOptionsBySetback[state.setback]||choices.actualChoices;state.actual='';state.actualOther='';if($('actualOther'))$('actualOther').value='';renderChoiceGroup('actualChoices',options)}
 function goRate(){if(!mode){showError('learn-error','Choose Quick Recovery or Guided Recovery.');return}$('learn-error').textContent='';show('safety')}
-function attestSafety(){state.safe=true;$('safety-error').textContent='';saveDraft();show('rate')}
-function goSetback(){if(!state.safe){showError('rate-error','Complete the safety acknowledgement first.');show('safety');return}if(!state.avoidBefore||!state.confidenceBefore){showError('rate-error','Choose both ratings before continuing.');return}$('rate-error').textContent='';show('setback')}
+function finishPreparation(){$('safety-error').textContent='';saveDraft();show('rate')}
+function goSetback(){if(!state.avoidBefore||!state.confidenceBefore){showError('rate-error','Choose both ratings before continuing.');return}$('rate-error').textContent='';show('setback')}
 function goHappened(){saveFromInputs();if(!validCustom('setback','setbackOther')||!state.specific){showError('setback-error','Choose a setback and whether it is specific enough to review.');return}if(state.specific==='Help me make it smaller'){if(!meaningful(state.narrowedSetback)||state.specificAgain!=='Yes'){showError('setback-error','Rewrite the setback as one specific event, then confirm it is specific enough to review.');return}state.fact=state.narrowedSetback;if($('factStatement'))$('factStatement').value=state.fact}$('setback-error').textContent='';show('happened')}
 function goSeparate(){saveFromInputs();if(!validCustom('expected','expectedOther')||!validCustom('actual','actualOther')||!state.fact||!state.certain){showError('happened-error','Choose what you expected, what happened, write the factual statement, and choose how certain it is.');return}if(['Partly','No'].includes(state.certain)){if(!meaningful(state.factOnly)||!meaningful(state.meaningText)||state.factOnlyConfirm!=='Yes'){showError('happened-error','Revise what happened into a fact-only statement, separate what you fear it means, and confirm the first statement now describes only what happened.');return}state.fact=state.factOnly;if($('factStatement'))$('factStatement').value=state.fact}$('happened-error').textContent='';recordEvent('setback-described');show('separate')}
 function goNotice(){if(!validCustom('verdict','verdictOther')||!validCustom('accurate','accurateOther')){showError('separate-error','Choose the verdict your mind added and a more accurate description.');return}$('separate-error').textContent='';show('notice')}
@@ -441,5 +435,5 @@ if('ResizeObserver' in window)new ResizeObserver(postHeight).observe(document.do
 </script>
 <script src="remove-optional-save-controls.js?v=2"></script>
 <script src="skill-rating.js?v=4" data-end="#summary"></script>
-</body>
+<script src="guide-player.js?v=1"></script></body>
 </html>

@@ -14,7 +14,7 @@
 <body>
 <header class="site-header"><div class="eyebrow">Coping</div><h1>Deep Breathing Practice</h1></header>
 <main class="wrap">
-  <section class="intro"><h2>Use your breath to send your body a safety signal.</h2><p>When stress spikes, your body may feel tight, shaky, nauseous, restless, or heavy. This practice teaches you to breathe slowly through those sensations so your body has a chance to settle.</p></section>
+  <section class="intro"><h2>Find a breathing rhythm that works for you.</h2><p>When stress spikes, your body may feel tight, shaky, nauseous, restless, or heavy. This practice teaches you to breathe slowly through those sensations so your body has a chance to settle.</p></section>
   <div class="tabs"><button class="tab active" onclick="showScreen('checkin',this)">1. Check In</button><button class="tab" onclick="showScreen('learn',this)">2. Learn</button><button class="tab" onclick="showScreen('practice',this)">3. Practice</button><button class="tab" onclick="showScreen('reflect',this)">4. Reflect</button></div>
 
   <section class="screen active" id="checkin">
@@ -23,7 +23,7 @@
   </section>
 
   <section class="screen" id="learn">
-    <div class="panel"><h2>Why slow breathing helps</h2><p>Slow, diaphragmatic breathing can support the body’s relaxation response. As your breathing slows and your exhale lengthens, your body receives a signal that it can shift out of high alert and toward a calmer state.</p><div class="note"><strong>Simple science:</strong> The vagus nerve is part of the pathway that helps regulate breathing, heart rate, digestion, and the body’s “rest and digest” response. Breathing slowly can gently support that calming pathway.</div><div class="note mint"><strong>What to practice:</strong> breathe low and slow, let your belly or lower ribs expand, pause briefly at the top of the breath, make the exhale longer than the inhale, and keep your shoulders soft.</div><p style="font-size:.88rem;color:var(--muted)">If breathing exercises make you feel worse, dizzy, or short of breath, stop and return to normal breathing. If you have chest pain, fainting, or symptoms that feel medically urgent, seek immediate help.</p></div>
+    <div class="panel"><h2>Why slow breathing helps</h2><p>Slow, diaphragmatic breathing can support the body’s relaxation response. As your breathing slows and your exhale lengthens, your body receives a signal that it can shift out of high alert and toward a calmer state.</p><div class="note"><strong>Simple science:</strong> The vagus nerve is part of the pathway that helps regulate breathing, heart rate, digestion, and the body’s “rest and digest” response. Breathing slowly can gently support that calming pathway.</div><div class="note mint"><strong>What to practice:</strong> breathe low and slow, let your belly or lower ribs expand, pause briefly at the top of the breath, make the exhale longer than the inhale, and keep your shoulders soft.</div><p style="font-size:.88rem;color:var(--muted)">Use a comfortable pace and return to your usual breathing whenever you like.</p></div>
     <div class="btns"><button class="btn btn-secondary" onclick="showById('checkin')">← Back</button><button class="btn btn-primary" onclick="showById('practice')">Start breathing practice →</button></div>
   </section>
 
@@ -73,5 +73,5 @@ loadState();renderSymptoms();updateRange('before');updateRange('after');resetPra
 </script>
 <script src="remove-optional-save-controls.js?v=2"></script>
 <script src="skill-rating.js?v=4" data-end="#reflect"></script>
-</body>
+<script src="guide-player.js?v=1"></script></body>
 </html>

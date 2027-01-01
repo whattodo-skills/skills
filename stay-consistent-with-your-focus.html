@@ -38,7 +38,7 @@ label,.label{display:block;font-size:.78rem;letter-spacing:.07em;text-transform:
 
 <section class="screen" id="summary"><div class="grid"><div class="panel"><h2 tabindex="-1">Your consistency summary</h2><div class="summary" id="summaryBox"></div><div class="btns"><button class="btn btn-secondary" id="copyBtn" onclick="copySummary()">Copy summary</button><button class="btn btn-secondary" onclick="practiceAgain()">Practice again</button></div><div class="status" id="copyStatus" aria-live="polite"></div></div><div class="panel"><h2>Save this practice</h2><div class="check-row"><input type="checkbox" id="includeDetails"><label for="includeDetails"><strong>Include my detailed consistency plan and review</strong><small>When selected, your habit versions, cue, barrier, return plan, and written review are included in this save.</small></label></div><button class="btn btn-primary btn-full" id="saveBtn" onclick="savePractice()">Save practice</button><div class="status" id="saveStatus" aria-live="polite"></div><div class="note blue"><strong>Where saves go</strong><br>Visitors and free subscribers save in this browser. Active paid subscribers save to their What To Do! account. If an account save fails, a browser copy is kept instead.</div></div></div><div class="grid"><div class="panel"><h2>Recent practice history</h2><p id="historySource">History saved in this browser appears here.</p><div class="history-list" id="historyList"></div><div class="note" id="patternBox"></div></div><div class="panel"><h2>Practice controls</h2><button class="btn btn-secondary btn-full" onclick="startNewPractice()">Start a new practice</button><button class="btn btn-danger btn-full" style="margin-top:10px" onclick="toggleConfirm('historyConfirm')">Clear practice history</button><div class="confirm" id="historyConfirm"><p>Delete saved practice history for this skill? This cannot be undone.</p><div class="btns"><button class="btn btn-danger" onclick="clearHistory()">Yes, clear history</button><button class="btn btn-secondary" onclick="toggleConfirm('historyConfirm',false)">Cancel</button></div></div></div></div><p><a href="https://www.whattodo.coach/the-skills-hub">Return to the Skills Hub</a></p></section>
 </main>
-<div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div><footer class="footer">What To Do! — self-guided skill building for everyday life. This is coaching and education, not therapy or emergency support.</footer>
+<div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div><footer class="footer">What To Do! — self-guided skill building for everyday life.</footer>
 <script>
 const WIX_SKILL_URL='https://www.whattodo.coach/skills-hub/stay-consistent-with-your-focus';
 if(window.top===window.self&&window.location.hostname==='whattodo-skills.github.io')window.location.replace(WIX_SKILL_URL);
@@ -103,5 +103,5 @@ safeRemove(DRAFT_KEY,sessionStorage);sync(false);resetTimer();renderSummary();re
 </script>
 <script src="remove-optional-save-controls.js?v=2"></script>
 <script src="skill-rating.js?v=4" data-end="#summary"></script>
-</body>
+<script src="guide-player.js?v=1"></script></body>
 </html>

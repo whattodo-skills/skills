@@ -76,4 +76,4 @@ window.addEventListener('message',event=>{if(event.origin!==ORIGIN)return;const 
 restore();if(state.completedAt){renderPlan();show(8)}else if(state.persist&&state.updatedAt)show(state.currentStep||1);else show(0);post('skillPracticeReady',{category:'Connecting'});height();
 </script><script src="remove-optional-save-controls.js?v=2"></script>
 <script src="skill-rating.js?v=4" data-end="#complete"></script>
-</body></html>
+<script src="guide-player.js?v=1"></script></body></html>

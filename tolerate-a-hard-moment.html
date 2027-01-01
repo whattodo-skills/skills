@@ -69,7 +69,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <section class="intro">
     <h2>Tolerate discomfort without needing to escape it or act right away.</h2>
     <p>A hard moment can make your mind demand relief right now. You may feel pulled to react, escape, argue, send a message, shut down, numb out, or make a fast choice.</p>
-    <p>This practice does not mean approving of the situation or staying in danger. It means staying with the feeling long enough to choose what helps instead of automatically doing what the pull demands.</p>
+    <p>Practice staying with the feeling long enough to choose what helps instead of automatically doing what the pull demands.</p>
     <div class="note"><strong>Success is not feeling calm immediately.</strong> Success is noticing the pull to react, creating a pause, and avoiding an action that would make the next moment harder.</div>
   </section>
 
@@ -92,7 +92,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <button class="mode-card" type="button" id="modeQuick" aria-pressed="false" onclick="chooseMode('quick')"><strong>Quick Pause</strong><span>30 to 90 seconds. For a difficult moment happening now. Minimal reading and typing.</span></button>
       <button class="mode-card" type="button" id="modeGuided" aria-pressed="false" onclick="chooseMode('guided')"><strong>Guided Practice</strong><span>3 to 5 minutes. For learning or rehearsing the complete skill with fuller reflection.</span></button>
     </div>
-    <div class="note blue">You do not have to like this feeling, solve everything, or follow the pull. You only need to get through the next moment safely.</div>
+    <div class="note blue">You do not have to like this feeling, solve everything, or follow the pull. You only need to get through the next moment.</div>
     <div class="btns"><button class="btn btn-primary btn-full" onclick="startSelectedPractice()">Continue</button></div>
     <div class="validation" id="learnValidation" aria-live="polite"></div>
   </section>
@@ -103,7 +103,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <div class="panel"><h2>Choose what may help right now</h2><div class="choices" id="quickSupportChoices"></div></div>
       <div class="panel"><h2>Pause length</h2><p>Choose a short length that feels steady enough to try.</p><div class="choices three" id="quickDurationChoices"></div></div>
     </div>
-    <div class="btns"><button class="btn btn-secondary" onclick="showStep('safety')">Back</button><button class="btn btn-primary" onclick="goQuickPractice()">Pause now</button></div>
+    <div class="btns"><button class="btn btn-secondary" onclick="showStep('learn')">Back</button><button class="btn btn-primary" onclick="goQuickPractice()">Pause now</button></div>
     <div class="validation" id="quickValidation" aria-live="polite"></div>
   </section>
 
@@ -116,7 +116,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <div class="panel"><h2 class="pull-label">What do you feel pulled to do?</h2><div class="choices" id="urgeChoices"></div><label for="urgeOther">Another pull</label><input id="urgeOther" placeholder="Keep it broad and non-graphic." oninput="handleOtherUrge()"></div>
       <div class="panel"><h2>What do you want to avoid making worse?</h2><div class="choices" id="worseChoices"></div><label for="worseOther">Something else</label><input id="worseOther" placeholder="Write a brief category." oninput="handleOtherWorse()"></div>
     </div>
-    <div class="btns"><button class="btn btn-secondary" onclick="showStep('safety')">Back</button><button class="btn btn-primary" onclick="goSupport()">Choose what to do</button></div>
+    <div class="btns"><button class="btn btn-secondary" onclick="showStep('learn')">Back</button><button class="btn btn-primary" onclick="goSupport()">Choose what to do</button></div>
     <div class="validation" id="identifyValidation" aria-live="polite"></div>
   </section>
 
@@ -240,7 +240,7 @@ function goQuickSummary(){if(!val('quickActionDetail')){validate('quickNextValid
 function canReach(id){const n=STEP_ORDER.indexOf(id);if(n>0&&!s.mode)return false;if(s.mode==='quick'){if(['identify','support','recheck','action','review'].includes(id))return false;if(['practice','quick-next','summary'].includes(id)&&!quickComplete())return false;if(id==='summary'&&!val('quickActionDetail'))return false;return true}if(id==='quick'||id==='quick-next')return false;if(n>2&&!identifyComplete())return false;if(n>3&&!supportComplete())return false;if(n>5&&!recheckComplete())return false;if(n>6&&!actionComplete())return false;if(n>8&&!reviewComplete())return false;return true}
 function supportLabel(){const item=SUPPORTS.find(x=>x[0]===s.support);return item?item[1]:'Not chosen'}
 function supportInstruction(){const item=SUPPORTS.find(x=>x[0]===s.support);return item?item[2]:'Choose one support as your focus point.'}
-function renderSupportRecommendation(){const rec=$('supportRecommendation');if(!rec)return;const intensity=Number(s.before||0);let text='Recommended: ';if(intensity>=8)text+='Reconnect with the room around you or contact support. Keep the practice short and prioritize safety.';else if(s.urge==='Numb the feeling'||s.urge==='Avoid or escape')text+='Watch the pull change or use one comforting sense so you can stay present without obeying the pull.';else if(s.urge==='Respond immediately'||s.urge==='Send a message'||s.urge==='Argue or confront')text+='Lengthen the exhale or reconnect with the room before deciding what to say.';else text+='Choose the support that gives you enough room to avoid making the next moment harder.';rec.textContent=text}
+function renderSupportRecommendation(){const rec=$('supportRecommendation');if(!rec)return;const intensity=Number(s.before||0);let text='Recommended: ';if(intensity>=8)text+='Reconnect with the room around you or contact support. Try a shorter practice.';else if(s.urge==='Numb the feeling'||s.urge==='Avoid or escape')text+='Watch the pull change or use one comforting sense so you can stay present without obeying the pull.';else if(s.urge==='Respond immediately'||s.urge==='Send a message'||s.urge==='Argue or confront')text+='Lengthen the exhale or reconnect with the room before deciding what to say.';else text+='Choose the support that gives you enough room to avoid making the next moment harder.';rec.textContent=text}
 function renderPractice(){s.remaining=s.remaining||s.duration;drawTimer();$('repCount').textContent=String(s.reps);$('practiceCue').textContent=practiceCue();$('timerStatus').textContent=s.started?'Practice paused.':'Ready to begin.';$('startBtn').disabled=s.running||s.remaining<=0||s.started;$('repBtn').disabled=!s.running;$('pauseBtn').disabled=!s.running;$('resumeBtn').disabled=s.running||!s.started||s.remaining<=0}
 function practiceCue(){const steps=s.mode==='quick'?['Name: This is a hard moment.','Allow: I do not have to like it or solve it right now.','Use support: '+supportInstruction(),'Notice: Watch the pull without obeying it.','Choose: What keeps the next minute from becoming harder?']:['Notice the feeling without explaining it.','Find where it appears in your body.','Name the pull without turning it into an instruction.','Return to your focus point: '+supportLabel()+'.','You can feel this and still choose what happens next.','One steadier minute is enough for now.'];const idx=s.total?Math.min(steps.length-1,Math.floor((s.elapsed/Math.max(1,s.total))*steps.length)):0;return steps[idx]}
 function drawTimer(){const m=Math.floor(s.remaining/60),sec=s.remaining%60;$('timerText').textContent=`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`}
@@ -285,5 +285,5 @@ makeChoices('emotionChoices',EMOTIONS,'emotions','multi');makeChoices('urgeChoic
 </script>
 <script src="remove-optional-save-controls.js?v=2"></script>
 <script src="skill-rating.js?v=4" data-end="#summary"></script>
-</body>
+<script src="guide-player.js?v=1"></script></body>
 </html>

@@ -16,6 +16,15 @@
 #finishPractice[hidden],#senseGuide[hidden]{display:none}
 @media(max-width:850px){#practiceBox .sense-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.sense:last-child{grid-column:1/-1}}
 @media(max-width:490px){#practiceBox .sense-actions{grid-template-columns:1fr;gap:6px}.sense strong,.sense span{display:inline}.sense strong{margin-right:8px}.sense{padding:10px}}
+#senseTimer{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 0;margin:14px 0;border-block:1px solid var(--line)}
+#senseClock{font-size:28px;font-weight:750;font-variant-numeric:tabular-nums;color:#18344e;line-height:1.2}
+#senseTrack{flex:1;min-width:80px;height:8px;border-radius:8px;background:#dceaf2;overflow:hidden}
+#senseFill{height:100%;background:#317db1;border-radius:inherit}
+#senseControls{display:flex;gap:8px}
+#senseControls .btn{padding:10px 14px}
+@media(max-width:600px){#senseControls{width:100%}#senseControls .btn{flex:1;padding:10px 5px}}
+#colorCircle{width:min(168px,55vw);aspect-ratio:1;margin:16px auto;border:3px solid #235870;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 6px white}
+#colorCircle.filled{background:#58b9ae}
 </style>
 <style data-skill-layout-standard>html{font-size:16px!important}html,body{background:#F7F4ED}body{font-size:17px!important;line-height:1.55!important}body>main,body>.wrap,body>.container,body>.app,body>.shell,body>main>.shell,body>.intro{width:min(100%,1200px)!important;max-width:1200px!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(14px,2.5vw,24px)!important;padding-right:clamp(14px,2.5vw,24px)!important}body>main>.screen,body>.screen{width:100%!important;max-width:1200px!important;margin-left:auto!important;margin-right:auto!important}h1{font-size:clamp(1.8rem,3.2vw,2.6rem)!important;line-height:1.12!important}h2{font-size:clamp(1.35rem,2.4vw,1.85rem)!important;line-height:1.2!important}h3{font-size:clamp(1.08rem,1.8vw,1.3rem)!important;line-height:1.25!important}p,li,label,input,textarea,select,button{font-size:1rem!important}.hero{padding:clamp(20px,3vw,30px)!important}.card,.panel,.practice{padding:clamp(18px,2.7vw,28px)!important}.btns,.actions,.row,.button-row,.conclusion{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important}.btns>button,.btns>a,.actions>button,.actions>a,.row>button,.row>a,.button-row>button,.button-row>a,.conclusion>button,.conclusion>a{width:auto!important;min-height:46px!important;flex:0 1 auto!important;padding:11px 18px!important}@media(max-width:640px){body{font-size:16px!important}.btns>button,.btns>a,.actions>button,.actions>a,.row>button,.row>a,.button-row>button,.button-row>a,.conclusion>button,.conclusion>a{width:100%!important;flex:1 1 100%!important}}</style></head>
 <body><main class="wrap">
@@ -51,7 +60,11 @@ function renderPressChoices(id,items,key){$(id).innerHTML=items.map(([v,l])=>`<b
 function renderRatings(id,key,statusId){$(id).innerHTML=ratingDefs.map((d,n)=>`<button class="rating" type="button" aria-pressed="false" aria-describedby="${id}-tip-${n}" title="${d}">${n}<span class="tip" role="tooltip" id="${id}-tip-${n}">${d}</span></button>`).join('');$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state[key]=Number(b.firstChild.textContent);[...$(id).querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$(statusId).textContent=`${state[key]} — ${ratingDefs[state[key]]}`;if(key==='before')$('startPractice').disabled=false;validateAfter()})}
 function selectNeed(v){state.need=v;[...$('needChoices').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===v)));const names=matches[v].map(x=>tools[x].name).join(' or ');$('matchRec').innerHTML=`<strong>Suggested:</strong> ${names}. Choose what feels most workable.`;announce(`Suggested tools: ${names}`)}
 function selectTool(v){state.tool=v;[...$('toolChoices').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===v)));$('toBefore').disabled=false}
-function stopActivities(message=''){state.timers.forEach(t=>{clearInterval(t);clearTimeout(t)});state.timers=[];$('practiceBox').classList.remove('running');if(message)announce(message)}
+function pauseSenseMedia(){
+  $('senseChime')?.pause();
+  $('colorCircle')?.classList.remove('filled');
+}
+function stopActivities(message=''){pauseSenseMedia();state.timers.forEach(t=>{clearInterval(t);clearTimeout(t)});state.timers=[];$('practiceBox').classList.remove('running');if(message)announce(message)}
 function go(id){const leavingPractice=$('practice').classList.contains('active')&&id!=='practice';if(leavingPractice)stopActivities(state.attempted?'':'Practice stopped because you left the screen.');else if(id!=='practice')stopActivities();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.progress li').forEach(x=>x.removeAttribute('aria-current'));$('p-'+id)?.setAttribute('aria-current','step');const h=document.querySelector(`#${id} h2`);h?.focus();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});requestAnimationFrame(postFrameHeight)}
 function record(type){const key=`${state.sessionId}:${state.tool}:${type}`;if(state.events[key])return;state.events[key]=true;post({type:'skillComplete',skillTitle:'Choose a Calming Tool',skillSlug:'calm-down',toolId:state.tool,completionType:type,sessionId:state.sessionId})}
 function practiceMarkup(){const t=state.tool;if(t==='cool')return `<h3>Cool, comfortable temperature</h3><div class="safety">Do not submerge your face, hold your breath, or place bare ice on your skin. Skip temperature-based practice if cold exposure is medically unsuitable.</div><p>Place a cool, damp cloth on your cheeks, splash comfortably cool water on your face, or run cool water over your hands. Keep breathing normally. Stop if you feel dizzy, numb, painful, short of breath, or unwell.</p><p>Prefer not to use temperature? Choose grounding instead.</p><div class="timer" id="timer">30</div><button class="btn primary" id="beginTool">Begin 30 seconds</button><button class="btn secondary" id="pauseTool" hidden>Pause</button><button class="btn secondary" id="endTool" hidden>End intentionally</button>`;
@@ -62,23 +75,98 @@ return `<h3>One-sense soothing</h3>
   <p class="sense-intro">When a worry keeps pulling you back, practice shifting your attention to one comforting detail. See if that pause helps you choose what to do next, even if you still feel upset.</p>
   <p class="sense-intro"><strong>Choose one sense to try now.</strong> Pick something safe and pleasant for you.</p>
   <div class="sense-actions">${Object.entries(senses).map(([key,sense])=>`<button type="button" class="choice sense" data-value="${key}" aria-pressed="false" aria-controls="senseGuide"><strong>${sense.name}</strong> <span>${sense.action}</span></button>`).join('')}</div>
-  <div id="senseGuide" hidden role="status" aria-atomic="true"></div>`}
+  <div id="senseGuide" hidden></div>`}
 const senses={
-  sight:{name:'Sight',action:'Look at a color you like',cue:'Rest your eyes on a color you like. Find one place where the light makes it a little lighter or darker.',detail:'the shade of that color'},
-  sound:{name:'Sound',action:'Listen to a steady sound',cue:'Listen to a familiar sound, like a fan or rain. Notice its rhythm. Is it steady or does it rise and fall?',detail:'the rhythm of the sound'},
-  smell:{name:'Smell',action:'Notice a pleasant scent',cue:'Choose a familiar scent you enjoy, like tea or soap. Breathe normally. Notice one detail. Is it sweet, fresh or earthy?',detail:'that quality of the scent'},
-  taste:{name:'Taste',action:'Take a small sip',cue:'Take a small sip of a drink you enjoy. Notice its temperature and the taste that lingers after you swallow.',detail:'the taste or temperature'},
-  touch:{name:'Touch',action:'Hold something soft',cue:'Hold a soft sleeve or blanket. Slowly move a fingertip over it. Notice the texture. Is it smooth, fuzzy or ribbed?',detail:'the feel of the fabric'}
+  sight:{name:'Sight',action:'Focus on a teal circle',cue:'Start the timer and rest your gaze on the teal color inside the circle. Notice where the color meets the white rim.',detail:'the teal inside the circle'},
+  sound:{name:'Sound',action:'Listen to a cymbal chime',cue:'Set your volume low before you start. Listen for the first clear ring of the cymbal. Follow the softer shimmer as the sound fades.',detail:'the sound of the cymbal'},
+  smell:{name:'Smell',action:'Imagine cinnamon',cue:'Imagine opening a jar of cinnamon. Picture the warm, spicy smell drifting toward you. Can you pick out a hint of sweetness?',detail:'the imagined scent of cinnamon'},
+  taste:{name:'Taste',action:'Imagine lemonade',cue:'Imagine taking a sip from a cold glass of lemonade. Notice the tartness of the lemon, then the sweetness that lingers on your tongue.',detail:'the imagined taste of lemonade'},
+  touch:{name:'Touch',action:'Imagine a soft cotton ball',cue:'Imagine holding a soft cotton ball between your fingers. Picture how light it feels as you gently squeeze it and let it spring back.',detail:'the imagined softness of the cotton ball'}
 };
+function setupSenseTimer(){
+  state.senseCompleted=false;
+  const toggle=$('senseToggle'), restart=$('senseRestart');
+  const duration=20000;
+  const chime=$('senseChime'), circle=$('colorCircle');
+  if(chime)chime.volume=0.45;
+  let remaining=duration, deadline=0, interval=null;
+  function draw(){
+    $('senseClock').textContent='0:'+String(Math.ceil(remaining/1000)).padStart(2,'0');
+    $('senseFill').style.width=(100*remaining/duration)+'%';
+  }
+  function stop(){
+    pauseSenseMedia();
+    clearInterval(interval);
+    interval=null;
+    state.timers=[];
+  }
+  function tick(){
+    remaining=chime ? (chime.ended?0:Math.max(0,duration-chime.currentTime*1000)) : Math.max(0,deadline-performance.now());
+    draw();
+    if(remaining>0)return;
+    stop();
+    state.senseCompleted=true;
+    toggle.textContent='Try again';
+    restart.disabled=true;
+    $('sensePrompt').textContent='Time’s up. Notice how you feel, then check in when you’re ready.';
+  }
+  function run(){
+    deadline=performance.now()+remaining;
+    circle?.classList.add('filled');
+    if(chime){
+      if(remaining===duration)chime.currentTime=0;
+      chime.play().catch(error=>{
+        if(error.name==='AbortError'||!chime.isConnected)return;
+        stop();
+        toggle.textContent='Try again';
+        $('sensePrompt').textContent='The chime couldn’t play. Try again or choose another sense.';
+      });
+    }
+    toggle.textContent='Pause';
+    restart.disabled=false;
+    $('sensePrompt').textContent='Bring your attention back to '+senses[state.sense].detail+'.';
+    draw();
+    interval=setInterval(tick,100);
+    state.timers.push(interval);
+  }
+  toggle.onclick=()=>{
+    if(interval!==null){
+      tick();
+      if(!remaining)return;
+      stop();
+      toggle.textContent='Resume';
+      $('sensePrompt').textContent='Paused. Resume when you’re ready or check in now.';
+    }else{
+      if(!remaining)remaining=duration;
+      run();
+    }
+  };
+  restart.onclick=()=>{stop();remaining=duration;run()};
+}
 function chooseSense(button){
+  if(state.sense===button.dataset.value)return;
+  stopActivities();
   const sense=senses[button.dataset.value];
   state.sense=button.dataset.value;
   for(const option of $('practiceBox').querySelectorAll('.sense'))option.setAttribute('aria-pressed',String(option===button));
   const guide=$('senseGuide');
   guide.hidden=false;
-  guide.innerHTML=`<strong>Try this for about 20 seconds</strong><p>${sense.cue}</p>
+  guide.innerHTML=`<strong>Try this for 20 seconds</strong><p>${sense.cue}</p>
     <p>If your mind wanders, gently bring it back to ${sense.detail}. Each time you come back, you’re practicing the skill.</p>
+    ${state.sense==='sight'?'<div id="colorCircle" role="img" aria-label="Teal circle during the timed exercise"></div>':''}
+    ${state.sense==='sound'?'<audio id="senseChime" preload="auto" src="one-sense-chime.wav"></audio>':''}
+    <div id="senseTimer">
+      <span id="senseClock" role="timer" aria-label="Time remaining">0:20</span>
+      <div id="senseTrack" aria-hidden="true"><div id="senseFill"></div></div>
+      <div id="senseControls">
+        <button type="button" class="btn primary" id="senseToggle">Start timer</button>
+        <button type="button" class="btn secondary" id="senseRestart" disabled>Restart</button>
+      </div>
+    </div>
+    <p id="sensePrompt" role="status">Start the timer when you’re ready, or practice at your own pace.</p>
     <p><strong>Pause and notice.</strong> Do you feel a little steadier, about the same or less comfortable? Any answer is useful. You can stop or switch senses at any time.</p>`;
+  setupSenseTimer();
+  announce(sense.cue+' Start the timer when you’re ready.');
   $('finishPractice').hidden=false;
   $('finishPractice').disabled=false;
   $('afterIntro').textContent=`You focused on ${sense.detail}. Before you started, you rated yourself ${state.before} out of 10. What do you notice now? Your rating can stay the same.`;
@@ -132,7 +220,7 @@ renderRatings('beforeRatings','before','beforeStatus');renderRatings('afterRatin
 $('toBefore').onclick=()=>go('before');$('startPractice').onclick=()=>{setupPractice();go('practice')};$('leavePractice').onclick=()=>{if(!state.started)record('prepared-not-begun');else if(!state.attempted)record(elapsedAttempt(false)[0]);go('match')};$('finishPractice').onclick=()=>{
   if(state.tool==='comfort'&&state.sense&&!state.attempted){
     // Only the user's confirmation counts. Selecting a sense just previews the instructions.
-    state.attempted=true;state.attemptType='tried-briefly';record(state.attemptType);
+    state.attempted=true;state.attemptType=state.senseCompleted?'completed-practice':'tried-briefly';record(state.attemptType);
   }
   if(state.attempted)go('after')
 };$('buildSummary').onclick=showSummary;$('saveStack').onclick=saveStack;$('againSame').onclick=()=>{newSession();resetAttempt();go('before')};$('anotherTool').onclick=()=>{newSession();resetAttempt();state.tool='';$('toBefore').disabled=true;go('match')};$('viewHistory').onclick=renderHistory;$('clearHistory').onclick=()=>{$('clearHistoryConfirm').hidden=false;$('confirmClearHistory').focus();announce('Confirm clearing all practice history.')};$('confirmClearHistory').onclick=()=>{try{localStorage.removeItem(BROWSER_HISTORY_KEY)}catch(e){};post({type:'skillPracticeHistoryClearRequest',requestId:`clear-${Date.now()}`,skillId:'calm-down'});$('clearHistoryConfirm').hidden=true;renderHistory();announce('Browser practice history cleared. Account history removal was requested when available.')};$('cancelClearHistory').onclick=()=>{$('clearHistoryConfirm').hidden=true;$('clearHistory').focus();announce('Practice history was kept.')};$('startOver').onclick=()=>{const panel=$('resetConfirm');panel.hidden=false;$('confirmStartOver').focus();announce('Confirm start over before clearing this practice.')};$('confirmStartOver').onclick=()=>location.reload();$('cancelStartOver').onclick=()=>{$('resetConfirm').hidden=true;$('startOver').focus();announce('Start over canceled. Your results are still here.')};document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));

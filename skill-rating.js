@@ -127,7 +127,7 @@
   if (actionsOnly) {
     root.querySelector('#reset').textContent = 'Practice again';
     ask.textContent = 'Ask TerriBot for help';
-    root.querySelector('.actions a').remove();
+    if (!document.currentScript.hasAttribute('data-return-to-hub')) root.querySelector('.actions a').remove();
     if (!withRating) {
     field.remove();
     status.remove();

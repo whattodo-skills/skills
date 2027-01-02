@@ -75,5 +75,5 @@ $('begin').onclick=()=>{post('build-trust-start');show(state.currentStep||1)};$(
 window.addEventListener('message',event=>{if(event.origin!==ORIGIN)return;const d=event.data||{};if(d.type==='skillAccessState'){state.paid=d.isPaid===true;$('saveStack').disabled=!state.paid;$('askTerri').disabled=!state.paid}if(d.type==='skillActionResult')$('status').textContent=d.message||''});window.addEventListener('resize',height);if('ResizeObserver'in window)new ResizeObserver(height).observe(document.body);
 restore();if(state.completedAt){renderPlan();show(8)}else if(state.persist&&state.updatedAt)show(state.currentStep||1);else show(0);post('skillPracticeReady',{category:'Connecting'});height();
 </script><script src="remove-optional-save-controls.js?v=2"></script>
-<script src="skill-rating.js?v=4" data-end="#complete"></script>
+<script src="skill-rating.js?v=9-stars" data-with-rating data-end="#complete"></script>
 <script src="guide-player.js?v=1"></script></body></html>

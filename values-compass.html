@@ -96,6 +96,6 @@ window.addEventListener('message',event=>{if(!SAFE_PARENT_ORIGINS.has(event.orig
 renderStart();postToParent({type:'SKILL_READY',protocolVersion:PROTOCOL_VERSION,skillSlug:SKILL_SLUG});setTimeout(()=>{if(!initialized)initialize({storageMode:'local',localNamespace:'guest'})},700);
 </script>
 <script src="remove-optional-save-controls.js?v=2"></script>
-<script src="skill-rating.js?v=4" data-end="#completeActions"></script>
+<script src="skill-rating.js?v=9-stars" data-with-rating data-end="#completeActions"></script>
 <script src="guide-player.js?v=1"></script></body>
 </html>

@@ -5,6 +5,7 @@
   // Follow the exercise's own visibility and reset logic. Never fall back to the intro.
   const actionsOnly = document.currentScript.hasAttribute('data-actions-only');
   const withRating = document.currentScript.hasAttribute('data-with-rating');
+  const ratingOnly = document.currentScript.hasAttribute('data-rating-only');
   const target = document.currentScript.dataset.end;
   const ending = target && document.querySelector(target);
   if (!ending) return;
@@ -142,6 +143,10 @@
     return;
     }
   }
+  if (ratingOnly) {
+    root.querySelector('.actions').remove();
+    note.remove();
+  }
   const retry = root.querySelector('#retry');
   const submit = root.querySelector('#submit-rating');
   const group = root.querySelector('#stars');
@@ -226,6 +231,14 @@
     if (!data.ok) return failed();
     if (data.signedIn === false) {
       status.textContent = 'Sign in to rate this skill.';
+      if (ratingOnly && typeof data.signInUrl === 'string' && data.signInUrl.startsWith(origin + '/skillshub/')) {
+        const link = document.createElement('a');
+        link.href = data.signInUrl;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = ' Open on What To Do!';
+        status.append(link);
+      }
       return;
     }
     saved = data.rating;
@@ -246,7 +259,7 @@
       status.textContent = 'Open this practice on What To Do! to rate it.';
       return;
     }
-    run('state');
+    if (!ratingOnly) run('state');
     send();
   });
   observer.observe(host);
